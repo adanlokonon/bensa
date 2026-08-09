@@ -9,6 +9,7 @@ security.py — Couches de sécurité de la plateforme Bensa
 
 import re
 import time
+import secrets
 from functools import wraps
 from collections import defaultdict, deque
 from flask import session, redirect, url_for, flash, request, abort
@@ -28,6 +29,34 @@ def verifier_mot_de_passe(hash_stocke: str, mot_de_passe: str) -> bool:
     if not hash_stocke or not mot_de_passe:
         return False
     return check_password_hash(hash_stocke, mot_de_passe)
+
+
+# ==========================================================
+#  Réinitialisation de mot de passe
+# ==========================================================
+DUREE_VALIDITE_TOKEN_SEC = 3600  # 1 heure
+
+
+def generer_token_reset() -> str:
+    """Génère un token aléatoire cryptographiquement sûr (URL-safe)."""
+    return secrets.token_urlsafe(32)
+
+
+def token_expire_dans(secondes: int = DUREE_VALIDITE_TOKEN_SEC) -> str:
+    """Retourne un timestamp ISO représentant l'expiration du token."""
+    from datetime import datetime, timedelta
+    return (datetime.now() + timedelta(seconds=secondes)).isoformat()
+
+
+def token_est_valide(expire_str: str | None) -> bool:
+    """Vérifie qu'un timestamp d'expiration (ISO) n'est pas encore dépassé."""
+    if not expire_str:
+        return False
+    from datetime import datetime
+    try:
+        return datetime.now() < datetime.fromisoformat(expire_str)
+    except ValueError:
+        return False
 
 
 # ==========================================================

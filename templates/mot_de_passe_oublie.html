@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Mot de passe oublié — Bensa{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h2>🔑 Mot de passe oublié</h2>
+  <p>Indiquez l'adresse email de votre compte {{ "entreprise" if role == "entreprise" else "étudiant" }}.
+     Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+  <form method="POST"
+        action="{{ url_for('mdp_oublie_entreprise' if role == 'entreprise' else 'mdp_oublie_etudiant') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required autofocus>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-block">Envoyer le lien de réinitialisation</button>
+    </div>
+  </form>
+  <p class="form-footer">
+    <a href="{{ url_for('connexion_entreprise' if role == 'entreprise' else 'connexion_etudiant') }}">
+      ← Retour à la connexion
+    </a>
+  </p>
+</div>
+{% endblock %}

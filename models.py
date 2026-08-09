@@ -70,9 +70,13 @@ def init_db():
         statut            TEXT NOT NULL DEFAULT 'en_essai',
         offres_utilisees  INTEGER NOT NULL DEFAULT 0,
         relance_envoyee   INTEGER NOT NULL DEFAULT 0,
-        derniere_connexion TEXT
+        derniere_connexion TEXT,
+        reset_token       TEXT,
+        reset_token_expire TEXT
     );
     """)
+    conn.execute("ALTER TABLE entreprise ADD COLUMN IF NOT EXISTS reset_token TEXT;")
+    conn.execute("ALTER TABLE entreprise ADD COLUMN IF NOT EXISTS reset_token_expire TEXT;")
 
     # --- Table etudiant ---
     conn.execute("""
@@ -89,9 +93,13 @@ def init_db():
         cv_url            TEXT,
         cv_public_id      TEXT,
         date_inscription  TEXT NOT NULL,
-        derniere_connexion TEXT
+        derniere_connexion TEXT,
+        reset_token       TEXT,
+        reset_token_expire TEXT
     );
     """)
+    conn.execute("ALTER TABLE etudiant ADD COLUMN IF NOT EXISTS reset_token TEXT;")
+    conn.execute("ALTER TABLE etudiant ADD COLUMN IF NOT EXISTS reset_token_expire TEXT;")
 
     # --- Table offre ---
     conn.execute("""

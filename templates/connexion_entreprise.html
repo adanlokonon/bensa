@@ -9,21 +9,41 @@
       <label for="email">Email</label>
       <input type="email" id="email" name="email" required autofocus>
     </div>
-   <div class="form-group">
-  <label for="pwd">Mot de passe *</label>
-  <div class="password-field">
-    <input type="password" id="pwd" name="password" placeholder="Mot de passe" required minlength="8">
-    <span id="toggleEye" onclick="togglePassword()">👁️</span>
-  </div>
-  <small>Minimum 8 caractères, avec au moins une lettre et un chiffre.</small>
-</div>
+    <div class="form-group">
+      <label for="mot_de_passe">Mot de passe</label>
+      <div class="password-wrapper">
+        <input type="password" id="mot_de_passe" name="mot_de_passe" required>
+        <button type="button" class="toggle-password" onclick="togglePassword('mot_de_passe', this)" aria-label="Afficher le mot de passe">👁</button>
+      </div>
+    </div>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
     </div>
   </form>
   <p class="form-footer">
+    <a href="{{ url_for('mdp_oublie_entreprise') }}">Mot de passe oublié ?</a><br>
     Pas encore de compte ? <a href="{{ url_for('inscription_entreprise') }}">Créer un compte entreprise</a><br>
     <a href="{{ url_for('connexion_etudiant') }}">Vous êtes étudiant ?</a>
   </p>
 </div>
+
+<style>
+  .password-wrapper { position: relative; }
+  .password-wrapper input { width: 100%; padding-right: 40px; box-sizing: border-box; }
+  .toggle-password {
+    position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 16px;
+    line-height: 1; padding: 4px; opacity: 0.6;
+  }
+  .toggle-password:hover { opacity: 1; }
+</style>
+<script>
+  function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const estMasque = input.type === "password";
+    input.type = estMasque ? "text" : "password";
+    btn.textContent = estMasque ? "🙈" : "👁";
+    btn.setAttribute("aria-label", estMasque ? "Masquer le mot de passe" : "Afficher le mot de passe");
+  }
+</script>
 {% endblock %}

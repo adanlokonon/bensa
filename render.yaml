@@ -13,8 +13,8 @@ services:
         generateValue: true
       - key: FLASK_ENV
         value: production
-      - key: DATABASE_PATH
-        value: instance/bensa.db
+      - key: DATABASE_URL
+        value: PostgreSQL
       - key: TRIAL_DURATION_DAYS
         value: 14
       - key: TRIAL_REMINDER_DAY

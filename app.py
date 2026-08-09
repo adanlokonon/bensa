@@ -27,11 +27,13 @@ from security import (
     valider_email, valider_mot_de_passe, nettoyer_texte,
     login_requis, rate_limit, reinitialiser_rate_limit,
     connecter_utilisateur, deconnecter_utilisateur,
+    generer_token_reset, token_expire_dans, token_est_valide,
 )
 from notifications import (
     verifier_statut_entreprise, peut_publier_offre,
     calculer_date_fin_essai, date_iso,
 )
+from email_utils import envoyer_email_reset
 
 # --- Cloudinary (optionnel — l'app fonctionne sans si non configuré) ---
 try:
@@ -130,7 +132,7 @@ def inscription_entreprise():
     if request.method == "POST":
         nom = nettoyer_texte(request.form.get("nom", ""), 100)
         email = nettoyer_texte(request.form.get("email", ""), 120).lower()
-        mot_de_passe = request.form.get("password", "")
+        mot_de_passe = request.form.get("mot_de_passe", "")
         telephone = nettoyer_texte(request.form.get("telephone", ""), 30)
         secteur = nettoyer_texte(request.form.get("secteur_agricole", ""), 100)
         description = nettoyer_texte(request.form.get("description", ""), 1000)
@@ -192,7 +194,7 @@ def inscription_etudiant():
         nom = nettoyer_texte(request.form.get("nom", ""), 100)
         prenom = nettoyer_texte(request.form.get("prenom", ""), 100)
         email = nettoyer_texte(request.form.get("email", ""), 120).lower()
-        mot_de_passe = request.form.get("password", "")
+        mot_de_passe = request.form.get("mot_de_passe", "")
         telephone = nettoyer_texte(request.form.get("telephone", ""), 30)
         ecole = nettoyer_texte(request.form.get("ecole", ""), 150)
         filiere = nettoyer_texte(request.form.get("filiere", ""), 100)
@@ -249,7 +251,7 @@ def connexion_entreprise():
             return render_template("connexion_entreprise.html")
 
         email = nettoyer_texte(request.form.get("email", ""), 120).lower()
-        mot_de_passe = request.form.get("password", "")
+        mot_de_passe = request.form.get("mot_de_passe", "")
 
         conn = get_connection()
         row = conn.execute("SELECT * FROM entreprise WHERE email = %s", (email,)).fetchone()
@@ -311,6 +313,112 @@ def connexion_etudiant():
         return redirect(url_for("espace_etudiant"))
 
     return render_template("connexion_etudiant.html")
+
+
+# ==========================================================
+#  Mot de passe oublié — demande de réinitialisation
+# ==========================================================
+def _traiter_demande_reset(table: str, role: str, colonne_nom: str):
+    """
+    Logique commune aux deux rôles pour la demande de reset.
+    colonne_nom : nom de la colonne à utiliser pour saluer l'utilisateur
+                  ('nom' pour entreprise, 'prenom' pour etudiant)
+    """
+    email = nettoyer_texte(request.form.get("email", ""), 120).lower()
+
+    if not valider_email(email):
+        flash("Adresse email invalide.", "danger")
+        return
+
+    conn = get_connection()
+    row = conn.execute(f"SELECT * FROM {table} WHERE email = %s", (email,)).fetchone()
+
+    # Toujours le même message, que le compte existe ou non
+    # (évite de révéler quels emails sont inscrits — bonne pratique sécurité)
+    message_generique = (
+        "Si un compte existe avec cet email, un lien de réinitialisation "
+        "vient de vous être envoyé."
+    )
+
+    if row:
+        token = generer_token_reset()
+        expiration = token_expire_dans()
+        conn.execute(
+            f"UPDATE {table} SET reset_token = %s, reset_token_expire = %s WHERE id = %s",
+            (token, expiration, row["id"])
+        )
+        conn.commit()
+
+        lien = url_for("reinitialiser_mot_de_passe", token=token, role=role, _external=True)
+        envoyer_email_reset(email, row[colonne_nom], lien)
+
+    conn.close()
+    flash(message_generique, "success")
+
+
+@app.route("/mot-de-passe-oublie/entreprise", methods=["GET", "POST"])
+def mdp_oublie_entreprise():
+    if request.method == "POST":
+        _traiter_demande_reset("entreprise", "entreprise", "nom")
+        return redirect(url_for("connexion_entreprise"))
+    return render_template("mot_de_passe_oublie.html", role="entreprise")
+
+
+@app.route("/mot-de-passe-oublie/etudiant", methods=["GET", "POST"])
+def mdp_oublie_etudiant():
+    if request.method == "POST":
+        _traiter_demande_reset("etudiant", "etudiant", "prenom")
+        return redirect(url_for("connexion_etudiant"))
+    return render_template("mot_de_passe_oublie.html", role="etudiant")
+
+
+# ==========================================================
+#  Réinitialisation — confirmation via le lien reçu par email
+# ==========================================================
+@app.route("/reinitialiser/<token>", methods=["GET", "POST"])
+def reinitialiser_mot_de_passe(token):
+    role = request.args.get("role", "")
+    table = "entreprise" if role == "entreprise" else "etudiant"
+
+    conn = get_connection()
+    row = conn.execute(
+        f"SELECT * FROM {table} WHERE reset_token = %s", (token,)
+    ).fetchone()
+
+    if not row or not token_est_valide(row["reset_token_expire"]):
+        conn.close()
+        flash("Ce lien de réinitialisation est invalide ou expiré. Veuillez refaire une demande.", "danger")
+        return redirect(url_for("mdp_oublie_entreprise" if role == "entreprise" else "mdp_oublie_etudiant"))
+
+    if request.method == "POST":
+        nouveau_mdp = request.form.get("mot_de_passe", "")
+        confirmation = request.form.get("mot_de_passe_confirmation", "")
+
+        ok, msg = valider_mot_de_passe(nouveau_mdp)
+        if not ok:
+            conn.close()
+            flash(msg, "danger")
+            return render_template("reinitialiser_mot_de_passe.html", token=token, role=role)
+
+        if nouveau_mdp != confirmation:
+            conn.close()
+            flash("Les deux mots de passe ne correspondent pas.", "danger")
+            return render_template("reinitialiser_mot_de_passe.html", token=token, role=role)
+
+        conn.execute(
+            f"""UPDATE {table}
+                SET mot_de_passe_hash = %s, reset_token = NULL, reset_token_expire = NULL
+                WHERE id = %s""",
+            (hasher_mot_de_passe(nouveau_mdp), row["id"])
+        )
+        conn.commit()
+        conn.close()
+
+        flash("Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.", "success")
+        return redirect(url_for("connexion_entreprise" if role == "entreprise" else "connexion_etudiant"))
+
+    conn.close()
+    return render_template("reinitialiser_mot_de_passe.html", token=token, role=role)
 
 
 @app.route("/deconnexion")
