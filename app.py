@@ -13,7 +13,7 @@ from functools import wraps
 
 from flask import (
     Flask, render_template, request, redirect, url_for,
-    session, flash, abort, jsonify, g
+    session, flash, abort, jsonify, g, Response
 )
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.utils import secure_filename
@@ -64,7 +64,9 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 # Protection CSRF sur tous les formulaires
 csrf = CSRFProtect(app)
 
-# Initialisation de la base au démarrage
+# Initialisation de la base au démarrage.
+# init_db() est protégée en interne par un verrou PostgreSQL (voir models.py),
+# donc même avec le reloader Flask (2 processus en mode debug), plus de deadlock.
 with app.app_context():
     init_db()
 
@@ -511,6 +513,8 @@ def publier_offre():
         return redirect(url_for("tableau_bord_entreprise"))
 
     return render_template("publier_offre.html", form={})
+
+
 @app.route("/entreprise/offre/<int:offre_id>/cloturer", methods=["POST"])
 @login_requis(role="entreprise")
 def cloturer_offre(offre_id):
@@ -724,7 +728,7 @@ def liste_offres_stage():
             SELECT o.*, e.nom AS entreprise_nom
             FROM offre o JOIN entreprise e ON e.id = o.entreprise_id
             WHERE o.statut='ouverte'
-              AND (o.titre LIKE %s OR o.description LIKE %s OR o.lieu LIKE %s)
+              AND (o.titre ILIKE %s OR o.description ILIKE %s OR o.lieu ILIKE %s)
             ORDER BY o.date_publication DESC
         """, (f"%{q}%", f"%{q}%", f"%{q}%")).fetchall()
     else:
@@ -750,7 +754,7 @@ def detail_offre(offre_id):
     conn.close()
     if not offre:
         abort(404)
-    # A-t-il déjà candidaté %s
+    # A-t-il déjà candidaté ?
     deja_candidate = False
     if session.get("user_role") == "etudiant":
         conn = get_connection()
@@ -796,6 +800,38 @@ def candidater(offre_id):
 
 
 # ==========================================================
+#  Sitemap
+# ==========================================================
+@app.route("/sitemap.xml")
+def sitemap():
+    """
+    Génère les URLs avec url_for() plutôt qu'en dur : elles restent
+    toujours synchronisées avec les vraies routes, même si celles-ci
+    changent plus tard.
+    """
+    base = request.url_root.rstrip("/")
+    pages = [
+        {"loc": f"{base}{url_for('accueil')}", "priority": "1.0"},
+        {"loc": f"{base}{url_for('liste_offres_stage')}", "priority": "0.9"},
+        {"loc": f"{base}{url_for('tarifs')}", "priority": "0.8"},
+        {"loc": f"{base}{url_for('a_propos')}", "priority": "0.6"},
+        {"loc": f"{base}{url_for('inscription_entreprise')}", "priority": "0.7"},
+        {"loc": f"{base}{url_for('inscription_etudiant')}", "priority": "0.7"},
+    ]
+
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for page in pages:
+        xml += "  <url>\n"
+        xml += f'    <loc>{page["loc"]}</loc>\n'
+        xml += f'    <priority>{page["priority"]}</priority>\n'
+        xml += "  </url>\n"
+    xml += "</urlset>"
+
+    return Response(xml, mimetype="application/xml")
+
+
+# ==========================================================
 #  Handlers d'erreurs
 # ==========================================================
 @app.errorhandler(404)
@@ -810,6 +846,18 @@ def erreur_403(e):
                            message="Accès refusé."), 403
 
 
+@app.errorhandler(413)
+def erreur_413(e):
+    """
+    Déclenché quand un fichier dépasse app.config['MAX_CONTENT_LENGTH'] (5 Mo).
+    Sans ce handler, Flask affichait une page d'erreur brute et incompréhensible
+    pour l'utilisateur (ex. lors d'un dépôt de CV ou d'une preuve de paiement trop lourds).
+    """
+    flash("Le fichier envoyé est trop volumineux (5 Mo maximum). "
+          "Compressez-le ou choisissez un fichier plus léger.", "danger")
+    return redirect(request.referrer or url_for("accueil"))
+
+
 @app.errorhandler(500)
 def erreur_500(e):
     return render_template("erreur.html", code=500,
@@ -822,27 +870,3 @@ def erreur_500(e):
 if __name__ == "__main__":
     app.run(debug=os.getenv("FLASK_ENV") == "development",
             host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
-from flask import Response
-
-@app.route('/sitemap.xml')
-def sitemap():
-    base = 'https://bensa.onrender.com'
-    pages = [
-        {'loc': f'{base}/', 'priority': '1.0'},
-        {'loc': f'{base}/detail_offres', 'priority': '0.9'},
-        {'loc': f'{base}/tarifs', 'priority': '0.8'},
-        {'loc': f'{base}/a_propos', 'priority': '0.6'},
-        {'loc': f'{base}/inscription_entreprise', 'priority': '0.7'},
-        {'loc': f'{base}/inscription_etudiant', 'priority': '0.7'},
-    ]
-
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
-    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    for page in pages:
-        xml += '  <url>\n'
-        xml += f'    <loc>{page["loc"]}</loc>\n'
-        xml += f'    <priority>{page["priority"]}</priority>\n'
-        xml += '  </url>\n'
-    xml += '</urlset>'
-
-    return Response(xml, mimetype='application/xml')

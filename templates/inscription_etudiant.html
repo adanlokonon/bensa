@@ -19,13 +19,13 @@
       <input type="email" id="email" name="email" required value="{{ form.email or '' }}">
     </div>
     <div class="form-group">
-  <label for="pwd">Mot de passe *</label>
-  <div class="password-field">
-    <input type="password" id="pwd" name="password" placeholder="Mot de passe" required minlength="8">
-    <span id="toggleEye" onclick="togglePassword()">👁️</span>
-  </div>
-  <small>Minimum 8 caractères, avec au moins une lettre et un chiffre.</small>
-</div>
+      <label for="pwd">Mot de passe *</label>
+      <div class="password-field">
+        <input type="password" id="pwd" name="mot_de_passe" placeholder="Mot de passe" required minlength="8">
+        <span id="toggleEye" onclick="togglePassword()">👁️</span>
+      </div>
+      <small>Minimum 8 caractères, avec au moins une lettre et un chiffre.</small>
+    </div>
     <div class="form-group">
       <label for="telephone">Téléphone</label>
       <input type="tel" id="telephone" name="telephone" value="{{ form.telephone or '' }}">
@@ -61,4 +61,18 @@
   </form>
   <p class="form-footer">Déjà inscrit ? <a href="{{ url_for('connexion_etudiant') }}">Se connecter</a></p>
 </div>
+
+<script>
+function togglePassword() {
+  const input = document.getElementById('pwd');
+  const eye = document.getElementById('toggleEye');
+  if (input.type === 'password') {
+    input.type = 'text';
+    eye.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    eye.textContent = '👁️';
+  }
+}
+</script>
 {% endblock %}

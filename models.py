@@ -17,6 +17,10 @@ load_dotenv(override=True)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+# Identifiant arbitraire pour le verrou applicatif utilisé par init_db().
+# Doit rester identique à chaque appel pour que le verrou soit cohérent.
+_INIT_DB_LOCK_ID = 918273645
+
 
 class ConnWrapper:
     """
@@ -29,9 +33,14 @@ class ConnWrapper:
         self._cursor = pg_conn.cursor()
 
     def execute(self, sql, params=None):
-        # Convertit les placeholders "?" (style SQLite) en "%s" (style psycopg2) si jamais oubliés
         self._cursor.execute(sql, params or ())
         return self._cursor
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+    def fetchall(self):
+        return self._cursor.fetchall()
 
     def commit(self):
         self._conn.commit()
@@ -51,101 +60,110 @@ def get_connection():
 
 
 def init_db():
-    """Initialise la base de données (à exécuter une fois au démarrage)."""
+    """
+    Initialise la base de données (CREATE/ALTER TABLE).
+    Protégée par un verrou consultatif PostgreSQL (pg_advisory_lock) pour
+    éviter un deadlock si deux processus (ex. reloader Flask en mode debug)
+    tentent d'exécuter cette fonction en même temps.
+    """
     conn = get_connection()
+    conn.execute("SELECT pg_advisory_lock(%s);", (_INIT_DB_LOCK_ID,))
 
-    # --- Table entreprise ---
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS entreprise (
-        id                SERIAL PRIMARY KEY,
-        nom               TEXT NOT NULL,
-        email             TEXT UNIQUE NOT NULL,
-        mot_de_passe_hash TEXT NOT NULL,
-        telephone         TEXT,
-        secteur_agricole  TEXT,
-        description       TEXT,
-        adresse           TEXT,
-        date_inscription  TEXT NOT NULL,
-        date_fin_essai    TEXT NOT NULL,
-        statut            TEXT NOT NULL DEFAULT 'en_essai',
-        offres_utilisees  INTEGER NOT NULL DEFAULT 0,
-        relance_envoyee   INTEGER NOT NULL DEFAULT 0,
-        derniere_connexion TEXT,
-        reset_token       TEXT,
-        reset_token_expire TEXT
-    );
-    """)
-    conn.execute("ALTER TABLE entreprise ADD COLUMN IF NOT EXISTS reset_token TEXT;")
-    conn.execute("ALTER TABLE entreprise ADD COLUMN IF NOT EXISTS reset_token_expire TEXT;")
+    try:
+        # --- Table entreprise ---
+        conn.execute("""
+        CREATE TABLE IF NOT EXISTS entreprise (
+            id                SERIAL PRIMARY KEY,
+            nom               TEXT NOT NULL,
+            email             TEXT UNIQUE NOT NULL,
+            mot_de_passe_hash TEXT NOT NULL,
+            telephone         TEXT,
+            secteur_agricole  TEXT,
+            description       TEXT,
+            adresse           TEXT,
+            date_inscription  TEXT NOT NULL,
+            date_fin_essai    TEXT NOT NULL,
+            statut            TEXT NOT NULL DEFAULT 'en_essai',
+            offres_utilisees  INTEGER NOT NULL DEFAULT 0,
+            relance_envoyee   INTEGER NOT NULL DEFAULT 0,
+            derniere_connexion TEXT,
+            reset_token       TEXT,
+            reset_token_expire TEXT
+        );
+        """)
+        conn.execute("ALTER TABLE entreprise ADD COLUMN IF NOT EXISTS reset_token TEXT;")
+        conn.execute("ALTER TABLE entreprise ADD COLUMN IF NOT EXISTS reset_token_expire TEXT;")
 
-    # --- Table etudiant ---
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS etudiant (
-        id                SERIAL PRIMARY KEY,
-        nom               TEXT NOT NULL,
-        prenom            TEXT NOT NULL,
-        email             TEXT UNIQUE NOT NULL,
-        mot_de_passe_hash TEXT NOT NULL,
-        telephone         TEXT,
-        ecole             TEXT,
-        filiere           TEXT,
-        niveau            TEXT,
-        cv_url            TEXT,
-        cv_public_id      TEXT,
-        date_inscription  TEXT NOT NULL,
-        derniere_connexion TEXT,
-        reset_token       TEXT,
-        reset_token_expire TEXT
-    );
-    """)
-    conn.execute("ALTER TABLE etudiant ADD COLUMN IF NOT EXISTS reset_token TEXT;")
-    conn.execute("ALTER TABLE etudiant ADD COLUMN IF NOT EXISTS reset_token_expire TEXT;")
+        # --- Table etudiant ---
+        conn.execute("""
+        CREATE TABLE IF NOT EXISTS etudiant (
+            id                SERIAL PRIMARY KEY,
+            nom               TEXT NOT NULL,
+            prenom            TEXT NOT NULL,
+            email             TEXT UNIQUE NOT NULL,
+            mot_de_passe_hash TEXT NOT NULL,
+            telephone         TEXT,
+            ecole             TEXT,
+            filiere           TEXT,
+            niveau            TEXT,
+            cv_url            TEXT,
+            cv_public_id      TEXT,
+            date_inscription  TEXT NOT NULL,
+            derniere_connexion TEXT,
+            reset_token       TEXT,
+            reset_token_expire TEXT
+        );
+        """)
+        conn.execute("ALTER TABLE etudiant ADD COLUMN IF NOT EXISTS reset_token TEXT;")
+        conn.execute("ALTER TABLE etudiant ADD COLUMN IF NOT EXISTS reset_token_expire TEXT;")
 
-    # --- Table offre ---
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS offre (
-        id             SERIAL PRIMARY KEY,
-        entreprise_id  INTEGER NOT NULL REFERENCES entreprise(id) ON DELETE CASCADE,
-        titre          TEXT NOT NULL,
-        description    TEXT NOT NULL,
-        lieu           TEXT,
-        duree          TEXT,
-        competences    TEXT,
-        date_publication TEXT NOT NULL,
-        statut         TEXT NOT NULL DEFAULT 'ouverte'
-    );
-    """)
+        # --- Table offre ---
+        conn.execute("""
+        CREATE TABLE IF NOT EXISTS offre (
+            id             SERIAL PRIMARY KEY,
+            entreprise_id  INTEGER NOT NULL REFERENCES entreprise(id) ON DELETE CASCADE,
+            titre          TEXT NOT NULL,
+            description    TEXT NOT NULL,
+            lieu           TEXT,
+            duree          TEXT,
+            competences    TEXT,
+            date_publication TEXT NOT NULL,
+            statut         TEXT NOT NULL DEFAULT 'ouverte'
+        );
+        """)
 
-    # --- Table candidature ---
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS candidature (
-        id             SERIAL PRIMARY KEY,
-        offre_id       INTEGER NOT NULL REFERENCES offre(id) ON DELETE CASCADE,
-        etudiant_id    INTEGER NOT NULL REFERENCES etudiant(id) ON DELETE CASCADE,
-        message        TEXT,
-        statut         TEXT NOT NULL DEFAULT 'envoyee',
-        date_envoi     TEXT NOT NULL,
-        UNIQUE (offre_id, etudiant_id)
-    );
-    """)
+        # --- Table candidature ---
+        conn.execute("""
+        CREATE TABLE IF NOT EXISTS candidature (
+            id             SERIAL PRIMARY KEY,
+            offre_id       INTEGER NOT NULL REFERENCES offre(id) ON DELETE CASCADE,
+            etudiant_id    INTEGER NOT NULL REFERENCES etudiant(id) ON DELETE CASCADE,
+            message        TEXT,
+            statut         TEXT NOT NULL DEFAULT 'envoyee',
+            date_envoi     TEXT NOT NULL,
+            UNIQUE (offre_id, etudiant_id)
+        );
+        """)
 
-    # --- Table paiement ---
-    conn.execute("""
-    CREATE TABLE IF NOT EXISTS paiement (
-        id             SERIAL PRIMARY KEY,
-        entreprise_id  INTEGER NOT NULL REFERENCES entreprise(id) ON DELETE CASCADE,
-        montant        INTEGER NOT NULL,
-        preuve_url     TEXT,
-        preuve_public_id TEXT,
-        reference      TEXT,
-        statut         TEXT NOT NULL DEFAULT 'en_attente',
-        date_envoi     TEXT NOT NULL,
-        date_validation TEXT
-    );
-    """)
+        # --- Table paiement ---
+        conn.execute("""
+        CREATE TABLE IF NOT EXISTS paiement (
+            id             SERIAL PRIMARY KEY,
+            entreprise_id  INTEGER NOT NULL REFERENCES entreprise(id) ON DELETE CASCADE,
+            montant        INTEGER NOT NULL,
+            preuve_url     TEXT,
+            preuve_public_id TEXT,
+            reference      TEXT,
+            statut         TEXT NOT NULL DEFAULT 'en_attente',
+            date_envoi     TEXT NOT NULL,
+            date_validation TEXT
+        );
+        """)
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+    finally:
+        conn.execute("SELECT pg_advisory_unlock(%s);", (_INIT_DB_LOCK_ID,))
+        conn.close()
 
 
 # ==========================================================
