@@ -3,12 +3,12 @@
 {% block content %}
 <section class="hero" style="margin: -30px -20px 30px;">
   <div class="hero-content">
-    <span class="hero-badges"> 14 jours d'essai gratuit pour les entreprises</span>
+    <span class="hero-badges"> 14 jours d'essai gratuit pour chaque entreprises</span>
     <h1>Connectez l'agriculture aux talents de demain</h1>
-    <p>Bensa met en relation les entreprises agricoles et les étudiants à la recherche d'un stage — simple, rapide, efficace.</p>
+    <p>Bensa met en relation les entreprises agricoles et les étudiants à la recherche d'un Stage/Emploi — simple, rapide, efficace.</p>
     <div class="hero-cta">
-      <a href="{{ url_for('inscription_etudiant') }}" class="btn btn-primary btn-lg">Je suis étudiant</a>
-      <a href="{{ url_for('inscription_entreprise') }}" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,.9);">Je suis une entreprise</a>
+      <a href="{{ url_for('inscription_etudiant') }}" class="btn btn-primary btn-lg">Je suis étudiant <br>je depose mon CV </a>
+      <a href="{{ url_for('inscription_entreprise') }}" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,.9);">Je suis une entreprise <br> je publie une offre gratuitement</a>
     </div>
   </div>
 </section>
@@ -85,4 +85,220 @@
     <a href="{{ url_for('inscription_choix') }}" class="btn btn-outline btn-lg">S'inscrire</a>
   </div>
 </section>
+
+<!-- ============================================== -->
+<!--  Section Actualités Agronomie — Bénin           -->
+<!-- ============================================== -->
+<section class="actus-agro">
+  <h2 class="actus-agro-titre"> Actualités de l'agronomie Béninoise</h2>
+
+  <div class="actus-agro-grid">
+
+    <article class="actu-card">
+      <span class="actu-date">7 août 2026</span>
+      <h3>Assurance agricole : 561,8 millions FCFA versés aux producteurs</h3>
+      <p>
+        Près de 95 000 producteurs de riz et de coton ont reçu des indemnités
+        pour compenser les pertes de rendement de la campagne 2025-2026.
+        Le dispositif sera étendu à 122 000 producteurs pour 2026-2027.
+      </p>
+      <a href="https://24haubenin.info/?561-8-millions-FCFA-d-indemnites-pour-les-producteurs-de-riz-et-de-coton="
+         target="_blank" rel="noopener" class="actu-lien">Lire l'article →</a>
+    </article>
+
+    <article class="actu-card">
+      <span class="actu-date">30 avril 2026</span>
+      <h3>L'INRAB place l'innovation au cœur de la recherche agricole</h3>
+      <p>
+        Lors de sa rentrée solennelle à Abomey-Calavi, l'Institut National
+        des Recherches Agricoles du Bénin a réaffirmé son ambition de faire
+        de la science un moteur de transformation durable du secteur.
+      </p>
+      <a href="https://jupiterinfo.bj/2026/05/02/recherche-agricole-benin-inrab-saison-2026-innovation-souverainete-alimentaire/"
+         target="_blank" rel="noopener" class="actu-lien">Lire l'article →</a>
+    </article>
+
+    <article class="actu-card">
+      <span class="actu-date">13 mars 2026</span>
+      <h3>Une stratégie 2026-2030 pour l'entrepreneuriat agricole des jeunes</h3>
+      <p>
+        La Chambre Nationale d'Agriculture du Bénin a lancé un plan axé sur
+        l'entrepreneuriat agricole, la formation agroécologique et
+        l'accompagnement des jeunes et femmes rurales.
+      </p>
+      <a href="https://agratime.com/la-cna-benin-donne-naissance-a-une-strategie-pour-une-agriculture-moderne/"
+         target="_blank" rel="noopener" class="actu-lien">Lire l'article →</a>
+    </article>
+
+  </div>
+</section>
+
+<style>
+  .actus-agro { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+  .actus-agro-titre { text-align: center; margin-bottom: 24px; }
+  .actus-agro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .actu-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .actu-date {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #2e7d32;
+    margin-bottom: 6px;
+  }
+  .actu-card h3 { font-size: 1.05rem; margin: 0 0 8px; }
+  .actu-card p { color: #555; font-size: 0.92rem; flex-grow: 1; }
+  .actu-lien {
+    margin-top: 10px;
+    font-weight: 600;
+    color: #2e7d32;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .actu-lien:hover { text-decoration: underline; }
+</style>
+
+<!-- ============================================== -->
+<!--  Section Bourses d'études — Intérieur / Extérieur Bénin -->
+<!-- ============================================== -->
+<section class="bourses-section">
+  <h2 class="bourses-titre">🎓 Opportunités de bourses actuellement disponibles</h2>
+  <p class="bourses-soustitre">Sélection d'opportunités ouvertes pour les étudiants béninois — pensez à vérifier les dates limites avant de postuler.</p>
+
+  <div class="bourses-grid">
+
+    <!-- ===== BOURSES INTÉRIEUR (au Bénin / bourses d'État) ===== -->
+    <article class="bourse-card">
+      <span class="bourse-badge badge-interieur">Intérieur</span>
+      <h3>Bourse d'État — Universités publiques du Bénin</h3>
+      <p>
+        Système appliqué dans toutes les universités publiques (UAC, Université de Parakou,
+        UNSTIM, UNA). L'attribution se fait par ordre de mérite après publication des résultats
+        du bac, selon les quotas de chaque filière.
+      </p>
+      <a href="https://apresbac.bj/bourses" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
+    </article>
+
+    <article class="bourse-card">
+      <span class="bourse-badge badge-interieur">Intérieur</span>
+      <h3>UAC × Fondation Mastercard — 35 bourses Learning Design</h3>
+      <p>
+        L'Université d'Abomey-Calavi, en partenariat avec la Fondation Mastercard,
+        offre 35 bourses en Learning Design and Technologies avec l'Arizona State University.
+      </p>
+      <a href="https://www.setondji.org/blog/bourses?pays=b%C3%A9nin" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
+    </article>
+
+    <!-- ===== BOURSES EXTÉRIEUR (à l'étranger) ===== -->
+    <article class="bourse-card">
+      <span class="bourse-badge badge-exterieur">Extérieur</span>
+      <h3>Bourse SERA — Master/Doctorat/stages en Afrique (UE)</h3>
+      <p>
+        Financée par l'Union Européenne : prise en charge complète (frais de scolarité,
+        allocation mensuelle, frais de voyage, assurance santé) pour étudier dans des
+        institutions partenaires en Afrique, dont le Kenya.
+      </p>
+      <a href="https://www.setondji.org/blog/bourses/bourse-sera-100-financees-pour-etudier-en-afrique" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
+    </article>
+
+    <article class="bourse-card">
+      <span class="bourse-badge badge-exterieur">Extérieur</span>
+      <h3>Bourses marocaines 2026-2027 — 80 places</h3>
+      <p>
+        Dans le cadre de la coopération Maroc-Bénin, 80 bourses sont disponibles pour
+        poursuivre une formation (licence, master, doctorat) dans les établissements
+        publics marocains.
+      </p>
+      <a href="https://bourses.enseignementsuperieur.gouv.bj/bourse-marocaine-formations-universitaires-2026-2027/" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
+    </article>
+
+    <article class="bourse-card">
+      <span class="bourse-badge badge-exterieur">Extérieur</span>
+      <h3>Bourses françaises — Eiffel, Bienvenue en France, Erasmus Mundus</h3>
+      <p>
+        Plusieurs programmes permettent aux étudiants béninois d'étudier gratuitement
+        en France. La plateforme Études en France ouvre ses candidatures dès novembre
+        pour la rentrée suivante.
+      </p>
+      <a href="https://consulatbenin.fr/bourses-etudes-france-benin/" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
+    </article>
+
+    <article class="bourse-card">
+      <span class="bourse-badge badge-exterieur">Extérieur</span>
+      <h3>285+ bourses internationales pour étudiants béninois</h3>
+      <p>
+        Base de données regroupant des bourses entièrement ou partiellement financées
+        (DAAD Allemagne, Chevening Royaume-Uni, Commonwealth, Campus France...),
+        mise à jour régulièrement.
+      </p>
+      <a href="https://scholar.africa/fr/scholarships/etudiants-beninois" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
+    </article>
+
+  </div>
+
+  <p class="bourses-note">
+    ⚠️ Les opportunités ci-dessus évoluent régulièrement et certaines dates limites peuvent
+    être dépassées. Vérifiez toujours les conditions et délais sur la page officielle avant de postuler.
+  </p>
+</section>
+
+<style>
+  .bourses-section { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+  .bourses-titre { text-align: center; margin-bottom: 6px; }
+  .bourses-soustitre { text-align: center; color: #666; font-size: 0.92rem; margin-bottom: 24px; }
+  .bourses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .bourse-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .bourse-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+  .badge-interieur { background: #e5f5ee; color: #157f5a; }
+  .badge-exterieur { background: #e8eefb; color: #1d4ed8; }
+  .bourse-card h3 { font-size: 1.05rem; margin: 0 0 8px; }
+  .bourse-card p { color: #555; font-size: 0.92rem; flex-grow: 1; }
+  .bourse-lien {
+    margin-top: 10px;
+    font-weight: 600;
+    color: #2e7d32;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .bourse-lien:hover { text-decoration: underline; }
+  .bourses-note {
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: #777;
+    text-align: center;
+  }
+</style>
+
 {% endblock %}

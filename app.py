@@ -597,7 +597,7 @@ def abonnement_entreprise():
                     up = cloudinary.uploader.upload(
                         fichier,
                         folder="bensa/preuves",
-                        resource_type="auto",
+                        resource_type="raw",
                     )
                     preuve_url = up.get("secure_url")
                     preuve_public_id = up.get("public_id")
@@ -676,7 +676,7 @@ def depot_cv():
             up = cloudinary.uploader.upload(
                 fichier,
                 folder="bensa/cv",
-                resource_type="auto",
+                resource_type="raw",
             )
             cv_url = up.get("secure_url")
             public_id = up.get("public_id")
