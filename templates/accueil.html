@@ -1,305 +1,74 @@
 {% extends "base.html" %}
-{% block title %}Bensa — Stages agricoles pour étudiants{% endblock %}
-{% block content %}
-<section class="hero" style="margin: -30px -20px 30px;">
-  <div class="hero-content">
-    <span class="hero-badges"> 14 jours d'essai gratuit pour chaque entreprises</span>
-    <h1>Connectez l'agriculture aux talents de demain</h1>
-    <p>Bensa met en relation les entreprises agricoles et les étudiants à la recherche d'un Stage/Emploi — simple, rapide, efficace.</p>
-    <div class="hero-cta">
-      <a href="{{ url_for('inscription_etudiant') }}" class="btn btn-primary btn-lg" style="background: #1d4ed8;">Je suis étudiant ? <br><br>je depose mon CV </a>
-      <a href="{{ url_for('inscription_entreprise') }}" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,.9);">Je suis une entreprise ? <br>Publier 1 offre-14 jours offerts </a>
-    </div>
-  </div>
+{% block contenu %}
+<section class="hero py-5">
+ <div class="container">
+ <div class="row align-items-center g-4">
+ <div class="col-lg-7">
+ <h1 class="display-5">L'agronomie recrute.<br>Votre stage, votre emploi, ici.</h1>
+ <p class="lead">BENSA met en relation les entreprises agricoles avec les étudiants
+ et diplômés en agronomie. L'inscription est gratuite pour les étudiants comme pour les entreprises.</p>
+ <div class="d-flex gap-2 mt-3">
+ <a class="btn btn-cta btn-lg px-4" href="{{ url_for('choisir_pays') }}">Je m'inscris</a>
+ <a class="btn btn-outline-success btn-lg px-4" href="{{ url_for('carte') }}">Explorer la carte</a>
+ </div>
+ <div class="mt-3 small text-muted">Déjà 83 étudiants inscrits sur la plateforme.</div>
+ </div>
+ <div class="col-lg-5">
+ <div class="card formulaire-card p-3">
+ <h5 class="section-titre mb-3">Publiée par l'administration</h5>
+ {% if publications %}
+ {% for p in publications %}
+ <div class="border-bottom pb-2 mb-2">
+ <span class="badge text-bg-success">{{ p.type_offre|capitalize }}</span>
+ <strong>{{ p.titre }}</strong>
+ <div class="small">{{ p.description[:140] }}...</div>
+ <a class="small" href="{{ url_for('detail_offre', oid=p.id) }}">Voir la publication</a>
+ </div>
+ {% endfor %}
+ {% else %}
+ <p class="text-muted small mb-0">Les offres, formations et bourses publiées par l'administration apparaîtront ici, visibles par tous.</p>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ </div>
 </section>
-
-<section class="stats">
-  <div class="stat-card">
-    <div class="stat-nombre">{{ nb_offres }}</div>
-    <div class="stat-label">Offres de stage ouvertes</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-nombre">{{ nb_etudiants }}</div>
-    <div class="stat-label">Étudiants inscrits</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-nombre">{{ nb_entreprises }}</div>
-    <div class="stat-label">Entreprises agricoles</div>
-  </div>
+<section class="container py-5">
+ <h2 class="section-titre mb-4">10 grandes entreprises agricoles du Bénin</h2>
+ <div class="row g-3">
+ {% for e in entreprises %}
+ <div class="col-md-6">
+ <div class="card card-ent h-100 p-3">
+ <h5 class="mb-1"><i class="bi bi-shop puce"></i> {{ e.nom }}</h5>
+ <div class="small text-muted">{{ e.secteur }}</div>
+ <div class="small mt-2"><i class="bi bi-geo-alt puce"></i> {{ e.adresse }}</div>
+ {% if e.offres %}
+ <div class="mt-2 small">
+ <strong>Dernières offres publiques :</strong>
+ <ul class="mb-2 ps-3">
+ {% for o in e.offres[:2] %}<li>{{ o.titre }} <em>(annonce d'exemple)</em></li>{% endfor %}
+ </ul>
+ </div>
+ {% endif %}
+ <a class="btn btn-sm btn-outline-success mt-auto" style="width:fit-content"
+ href="{{ url_for('carte') }}?q={{ e.nom|urlencode }}">Localiser sur la carte</a>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ <p class="alerte-limite mt-3 p-2">
+ <i class="bi bi-info-circle"></i> Les offres affichées pour ces entreprises sont des annonces d'exemple
+ de démonstration. Une entreprise officielle peut revendiquer son profil en s'inscrivant gratuitement.
+ </p>
 </section>
-
-<section class="section">
-  <h2>Un service pensé pour chaque profil</h2>
-  <div class="grid-2">
-    <div class="profil-card">
-      <h3>🎓 Étudiants</h3>
-      <p>Trouvez le stage idéal dans le secteur agricole, gratuitement et sans limite.</p>
-      <ul>
-        <li>Inscription 100 % gratuite</li>
-        <li>Dépôt de CV en ligne sécurisé</li>
-        <li>Consultation illimitée des offres</li>
-        <li>Suivi en temps réel du statut de vos candidatures</li>
-      </ul>
-      <a href="{{ url_for('inscription_etudiant') }}" class="btn btn-primary">Créer mon compte étudiant</a>
-    </div>
-    <div class="profil-card">
-      <h3>🏢 Entreprises agricoles</h3>
-      <p>Publiez vos offres de stage et accédez à un vivier de talents motivés.</p>
-      <ul>
-        <li><strong>14 jours d'essai gratuit </strong> à l'inscription</li>
-        <li>Publication d'une offre gratuitement dans le delai d'essai</li>
-        <li>Consultation des CV des étudiants</li>
-        <li>Puis 3 000 FCFA/mois — paiement mobile simple</li>
-        <li>Aucune carte bancaire requise</li>
-      </ul>
-      <a href="{{ url_for('inscription_entreprise') }}" class="btn btn-primary">Démarrer mon essai gratuit</a>
-    </div>
-  </div>
+<section class="container pb-5">
+ <div class="row g-3">
+ <div class="col-md-4"><div class="card card-ent h-100 p-4"><i class="bi bi-mortarboard fs-2 puce"></i><h5 class="mt-2">Étudiants</h5>
+ <p class="small">Créez votre profil (DEAT à Master 2), déposez votre CV et candidatez aux offres des entreprises validées.</p></div></div>
+ <div class="col-md-4"><div class="card card-ent h-100 p-4"><i class="bi bi-building fs-2 puce"></i><h5 class="mt-2">Entreprises</h5>
+ <p class="small">Inscrivez-vous avec ou sans registre de commerce, publiez vos offres et accédez aux CV des étudiants après validation.</p></div></div>
+ <div class="col-md-4"><div class="card card-ent h-100 p-4"><i class="bi bi-play-btn fs-2 puce"></i><h5 class="mt-2">Formations</h5>
+ <p class="small">L'administration publie des vidéos de formation courtes et des bourses, visibles par tous.</p></div></div>
+ </div>
 </section>
-
-<section class="section">
-  <h2>Comment ça fonctionne ?</h2>
-  <div class="grid-3">
-    <div class="feature-card">
-      <div class="feature-icon"></div>
-      <h3>1. Je m'inscris</h3>
-      <p>Créez votre compte en 2 minutes — étudiant ou entreprise agricole.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"></div>
-      <h3>2. Je publie ou postule</h3>
-      <p>Publiez une offre ou parcourez les stages disponibles et candidatez en un clic.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon"></div>
-      <h3>3. Je suis mes candidatures</h3>
-      <p>Statuts en temps réel : envoyée, vue, contactée, refusée.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section text-center" style="background: var(--vert-pale); border-radius: 12px; padding: 40px 20px;">
-  <h2>Prêt à commencer ?</h2>
-  <p>Rejoignez la communauté Bensa dès aujourd'hui.</p>
-  <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-    <a href="{{ url_for('liste_offres_stage') }}" class="btn btn-primary btn-lg">Voir les offres</a>
-    <a href="{{ url_for('inscription_choix') }}" class="btn btn-outline btn-lg">S'inscrire</a>
-  </div>
-</section>
-
-<!-- ============================================== -->
-<!--  Section Actualités Agronomie — Bénin           -->
-<!-- ============================================== -->
-<section class="actus-agro">
-  <h2 class="actus-agro-titre"><em>Actualité sur l'Agronomie Béninoise</em></h2>
-
-  <div class="actus-agro-grid">
-
-    <article class="actu-card">
-      <span class="actu-date">7 août 2026</span>
-      <h3>Assurance agricole : 561,8 millions FCFA versés aux producteurs</h3>
-      <p>
-        Près de 95 000 producteurs de riz et de coton ont reçu des indemnités
-        pour compenser les pertes de rendement de la campagne 2025-2026.
-        Le dispositif sera étendu à 122 000 producteurs pour 2026-2027.
-      </p>
-      <a href="https://24haubenin.info/?561-8-millions-FCFA-d-indemnites-pour-les-producteurs-de-riz-et-de-coton="
-         target="_blank" rel="noopener" class="actu-lien">Lire l'article →</a>
-    </article>
-
-    <article class="actu-card">
-      <span class="actu-date">30 avril 2026</span>
-      <h3>L'INRAB place l'innovation au cœur de la recherche agricole</h3>
-      <p>
-        Lors de sa rentrée solennelle à Abomey-Calavi, l'Institut National
-        des Recherches Agricoles du Bénin a réaffirmé son ambition de faire
-        de la science un moteur de transformation durable du secteur.
-      </p>
-      <a href="https://jupiterinfo.bj/2026/05/02/recherche-agricole-benin-inrab-saison-2026-innovation-souverainete-alimentaire/"
-         target="_blank" rel="noopener" class="actu-lien">Lire l'article →</a>
-    </article>
-
-    <article class="actu-card">
-      <span class="actu-date">13 mars 2026</span>
-      <h3>Une stratégie 2026-2030 pour l'entrepreneuriat agricole des jeunes</h3>
-      <p>
-        La Chambre Nationale d'Agriculture du Bénin a lancé un plan axé sur
-        l'entrepreneuriat agricole, la formation agroécologique et
-        l'accompagnement des jeunes et femmes rurales.
-      </p>
-      <a href="https://agratime.com/la-cna-benin-donne-naissance-a-une-strategie-pour-une-agriculture-moderne/"
-         target="_blank" rel="noopener" class="actu-lien">Lire l'article →</a>
-    </article>
-
-  </div>
-</section>
-
-<style>
-  .actus-agro { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
-  .actus-agro-titre { text-align: center; margin-bottom: 24px; }
-  .actus-agro-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 18px;
-  }
-  .actu-card {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-  }
-  .actu-date {
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: #2e7d32;
-    margin-bottom: 6px;
-  }
-  .actu-card h3 { font-size: 1.05rem; margin: 0 0 8px; }
-  .actu-card p { color: #555; font-size: 0.92rem; flex-grow: 1; }
-  .actu-lien {
-    margin-top: 10px;
-    font-weight: 600;
-    color: #2e7d32;
-    text-decoration: none;
-    font-size: 0.9rem;
-  }
-  .actu-lien:hover { text-decoration: underline; }
-</style>
-
-<!-- ============================================== -->
-<!--  Section Bourses d'études — Intérieur / Extérieur Bénin -->
-<!-- ============================================== -->
-<section class="bourses-section">
-  <h2 class="bourses-titre"><em>🎓 Opportunités de bourses actuellement disponibles</em></h2>
-  <p class="bourses-soustitre">Sélection d'opportunités ouvertes pour les étudiants béninois — pensez à vérifier les dates limites avant de postuler.</p>
-
-  <div class="bourses-grid">
-
-    <!-- ===== BOURSES INTÉRIEUR (au Bénin / bourses d'État) ===== -->
-    <article class="bourse-card">
-      <span class="bourse-badge badge-interieur">Intérieur</span>
-      <h3>Bourse d'État — Universités publiques du Bénin</h3>
-      <p>
-        Système appliqué dans toutes les universités publiques (UAC, Université de Parakou,
-        UNSTIM, UNA). L'attribution se fait par ordre de mérite après publication des résultats
-        du bac, selon les quotas de chaque filière.
-      </p>
-      <a href="https://apresbac.bj/bourses" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
-    </article>
-
-    <article class="bourse-card">
-      <span class="bourse-badge badge-interieur">Intérieur</span>
-      <h3>UAC × Fondation Mastercard — 35 bourses Learning Design</h3>
-      <p>
-        L'Université d'Abomey-Calavi, en partenariat avec la Fondation Mastercard,
-        offre 35 bourses en Learning Design and Technologies avec l'Arizona State University.
-      </p>
-      <a href="https://www.setondji.org/blog/bourses?pays=b%C3%A9nin" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
-    </article>
-
-    <!-- ===== BOURSES EXTÉRIEUR (à l'étranger) ===== -->
-    <article class="bourse-card">
-      <span class="bourse-badge badge-exterieur">Extérieur</span>
-      <h3>Bourse SERA — Master/Doctorat/stages en Afrique (UE)</h3>
-      <p>
-        Financée par l'Union Européenne : prise en charge complète (frais de scolarité,
-        allocation mensuelle, frais de voyage, assurance santé) pour étudier dans des
-        institutions partenaires en Afrique, dont le Kenya.
-      </p>
-      <a href="https://www.setondji.org/blog/bourses/bourse-sera-100-financees-pour-etudier-en-afrique" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
-    </article>
-
-    <article class="bourse-card">
-      <span class="bourse-badge badge-exterieur">Extérieur</span>
-      <h3>Bourses marocaines 2026-2027 — 80 places</h3>
-      <p>
-        Dans le cadre de la coopération Maroc-Bénin, 80 bourses sont disponibles pour
-        poursuivre une formation (licence, master, doctorat) dans les établissements
-        publics marocains.
-      </p>
-      <a href="https://bourses.enseignementsuperieur.gouv.bj/bourse-marocaine-formations-universitaires-2026-2027/" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
-    </article>
-
-    <article class="bourse-card">
-      <span class="bourse-badge badge-exterieur">Extérieur</span>
-      <h3>Bourses françaises — Eiffel, Bienvenue en France, Erasmus Mundus</h3>
-      <p>
-        Plusieurs programmes permettent aux étudiants béninois d'étudier gratuitement
-        en France. La plateforme Études en France ouvre ses candidatures dès novembre
-        pour la rentrée suivante.
-      </p>
-      <a href="https://consulatbenin.fr/bourses-etudes-france-benin/" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
-    </article>
-
-    <article class="bourse-card">
-      <span class="bourse-badge badge-exterieur">Extérieur</span>
-      <h3>285+ bourses internationales pour étudiants béninois</h3>
-      <p>
-        Base de données regroupant des bourses entièrement ou partiellement financées
-        (DAAD Allemagne, Chevening Royaume-Uni, Commonwealth, Campus France...),
-        mise à jour régulièrement.
-      </p>
-      <a href="https://scholar.africa/fr/scholarships/etudiants-beninois" target="_blank" rel="noopener" class="bourse-lien">Voir les détails →</a>
-    </article>
-
-  </div>
-
-  <p class="bourses-note">
-    ⚠️ Les opportunités ci-dessus évoluent régulièrement et certaines dates limites peuvent
-    être dépassées. Vérifiez toujours les conditions et délais sur la page officielle avant de postuler.
-  </p>
-</section>
-
-<style>
-  .bourses-section { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
-  .bourses-titre { text-align: center; margin-bottom: 6px; }
-  .bourses-soustitre { text-align: center; color: #666; font-size: 0.92rem; margin-bottom: 24px; }
-  .bourses-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 18px;
-  }
-  .bourse-card {
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 10px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-  }
-  .bourse-badge {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-    width: fit-content;
-  }
-  .badge-interieur { background: #e5f5ee; color: #157f5a; }
-  .badge-exterieur { background: #e8eefb; color: #1d4ed8; }
-  .bourse-card h3 { font-size: 1.05rem; margin: 0 0 8px; }
-  .bourse-card p { color: #555; font-size: 0.92rem; flex-grow: 1; }
-  .bourse-lien {
-    margin-top: 10px;
-    font-weight: 600;
-    color: #2e7d32;
-    text-decoration: none;
-    font-size: 0.9rem;
-  }
-  .bourse-lien:hover { text-decoration: underline; }
-  .bourses-note {
-    margin-top: 20px;
-    font-size: 0.85rem;
-    color: #777;
-    text-align: center;
-  }
-</style>
-
 {% endblock %}
