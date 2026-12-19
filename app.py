@@ -1,12 +1,12 @@
-BENSA v2.1 — app.py (corrigé : verrou nettoyage + migration ville/date_limite)
-BENSA v2.1 — app.py (code complet, corrigé)
-Document mis à jour le 04/12/2026, après vérification de conformité avec models.py. 953 lignes, reconstitué et vérifié
-sans trou, compile sans erreur de syntaxe.
-Deux corrections appliquées (rien d'autre touché) : (1) nettoyer_expires() protégée par un verrou
-PostgreSQL distinct (VERROU_NETTOYAGE = 841003) ; (2) la migration automatique (_migrer_tables)
-ajoutait les nouvelles colonnes v2.1 sur une base existante, mais oubliait « ville » (entreprises, etudiants,
-offres) et « date_limite » (offres) — pourtant utilisées partout dans le code. Sans ce correctif, une base
-déjà créée avant ces champs aurait planté avec une erreur SQL « column ... does not exist ».
+#BENSA v2.1 — app.py (corrigé : verrou nettoyage + migration ville/date_limite)
+#BENSA v2.1 — app.py (code complet, corrigé)
+#Document mis à jour le 04/12/2026, après vérification de conformité avec models.py. 953 lignes, reconstitué et vérifié
+#sans trou, compile sans erreur de syntaxe.
+#Deux corrections appliquées (rien d'autre touché) : (1) nettoyer_expires() protégée par un verrou
+#PostgreSQL distinct (VERROU_NETTOYAGE = 841003) ; (2) la migration automatique (_migrer_tables)
+#ajoutait les nouvelles colonnes v2.1 sur une base existante, mais oubliait « ville » (entreprises, etudiants,
+#offres) et « date_limite » (offres) — pourtant utilisées partout dans le code. Sans ce correctif, une base
+#déjà créée avant ces champs aurait planté avec une erreur SQL « column ... does not exist ».
  1 # -*- coding: utf-8 -*-
  2 """BENSA v2.1 - Plateforme de mise en relation entreprises agricoles <-> etudiants en agronomie.
  3 Flask + PostgreSQL (Render) + Cloudinary (CV, photos, registres, videos).
